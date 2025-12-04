@@ -1,0 +1,31 @@
+import CampingCard from "@/components/card/CampingCard";
+import useCampingStore from "@/store/camping-store";
+import { useAuth } from "@clerk/clerk-react";
+import { useEffect } from "react";
+
+const MyFavorite = () => {
+  const { getToken } = useAuth();
+  const actionListMyFavorite = useCampingStore(
+    (state) => state.actionListMyFavorite
+  );
+  const favorites = useCampingStore((state) => state.favorites);
+
+  const fetchFavorite = async () => {
+    const token = await getToken();
+    actionListMyFavorite(token);
+  };
+
+  useEffect(() => {
+    fetchFavorite();
+  }, []);
+  
+  return (
+    <section className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8 mt-4">
+      {favorites.map((item) => {
+        return <CampingCard key={item.code} camping={item} />;
+      })}
+    </section>
+  );
+};
+
+export default MyFavorite;
